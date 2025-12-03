@@ -3,7 +3,7 @@ const { getSupabaseClient } = require('../../infrastructure/database/supabase');
 const getAllProfiles = async (req, res, next) => {
   try {
     const supabase = getSupabaseClient();
-    
+
     const { data, error } = await supabase
       .from('profiles')
       .select('*');
@@ -29,7 +29,7 @@ const getProfileById = async (req, res, next) => {
   try {
     const { id } = req.params;
     const supabase = getSupabaseClient();
-    
+
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -57,7 +57,7 @@ const createProfile = async (req, res, next) => {
   try {
     const profileData = req.body;
     const supabase = getSupabaseClient();
-    
+
     const { data, error } = await supabase
       .from('profiles')
       .insert([profileData])
@@ -86,7 +86,7 @@ const updateProfile = async (req, res, next) => {
     const { id } = req.params;
     const profileData = req.body;
     const supabase = getSupabaseClient();
-    
+
     const { data, error } = await supabase
       .from('profiles')
       .update(profileData)
@@ -115,7 +115,7 @@ const deleteProfile = async (req, res, next) => {
   try {
     const { id } = req.params;
     const supabase = getSupabaseClient();
-    
+
     const { error } = await supabase
       .from('profiles')
       .delete()
