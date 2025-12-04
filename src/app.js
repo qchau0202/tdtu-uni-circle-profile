@@ -33,7 +33,7 @@ app.get('/health', (req, res) => {
 });
 
 // Routes
-app.use('/api/profile', profileRoutes);
+app.use('/api/profiles', profileRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

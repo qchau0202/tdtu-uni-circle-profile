@@ -14,23 +14,23 @@ const options = {
         },
         servers: [
             {
-                url: `http://localhost:${config.port}`,
+                url: `http://localhost:${config.port}/api/profiles`,
                 description: 'Development server',
             },
         ],
         components: {
             securitySchemes: {
-                ApiKeyAuth: {
-                    type: 'apiKey',
-                    in: 'header',
-                    name: 'x-api-key',
-                    description: 'API key for service authentication',
+                BearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT',
+                    description: 'Enter JWT token obtained from login (auth service)',
                 },
             },
         },
         security: [
             {
-                ApiKeyAuth: [],
+                BearerAuth: [],
             },
         ],
     },

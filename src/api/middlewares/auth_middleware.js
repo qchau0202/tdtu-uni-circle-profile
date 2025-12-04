@@ -1,10 +1,12 @@
-const { getSupabaseClient } = require('../../infrastructure/database/supabase');
+const { createClient } = require('@supabase/supabase-js');
+const config = require('../../config');
 
 const authenticateJWT = async (req, res, next) => {
     // Skip JWT check for health endpoint and API docs
     const publicPaths = ['/health', '/api-docs'];
+    const fullPath = req.baseUrl + req.path;
 
-    if (publicPaths.some(path => req.path === path || req.path.startsWith(path))) {
+    if (publicPaths.some(path => req.path === path || req.path.startsWith(path) || fullPath.startsWith(path))) {
         return next();
     }
 
@@ -21,7 +23,19 @@ const authenticateJWT = async (req, res, next) => {
         }
 
         const token = authHeader.substring(7);
-        const supabase = getSupabaseClient();
+
+        // Create a Supabase client with the user's JWT token
+        const supabase = createClient(
+            config.supabase.url,
+            config.supabase.anonKey,
+            {
+                global: {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            }
+        );
 
         // Verify JWT token with Supabase
         const { data: { user }, error } = await supabase.auth.getUser(token);
