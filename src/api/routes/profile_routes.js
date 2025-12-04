@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const profileController = require('../controllers/profile.controller');
+const profileController = require('../controllers/profile_controller');
 
 // Profile routes
 router.get('/', profileController.getAllProfiles);

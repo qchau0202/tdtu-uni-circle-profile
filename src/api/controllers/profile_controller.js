@@ -6,7 +6,10 @@ const getAllProfiles = async (req, res, next) => {
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('*');
+      .select(`
+        *,
+        student:students(id, student_code, email)
+      `);
 
     if (error) {
       return res.status(400).json({
@@ -32,7 +35,10 @@ const getProfileById = async (req, res, next) => {
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('*')
+      .select(`
+        *,
+        student:students(id, student_code, email)
+      `)
       .eq('id', id)
       .single();
 

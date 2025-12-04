@@ -4,9 +4,9 @@ const helmet = require('helmet');
 const swaggerUi = require('swagger-ui-express');
 const config = require('./config');
 const swaggerSpec = require('./config/swagger');
-const profileRoutes = require('./api/routes/profile.routes');
-const { authenticateJWT } = require('./api/middlewares/auth.middleware');
-const { rateLimiter } = require('./api/middlewares/rateLimiter.middleware');
+const profileRoutes = require('./api/routes/profile_routes');
+const { authenticateJWT } = require('./api/middlewares/auth_middleware');
+const { rateLimiter } = require('./api/middlewares/rate_limiter_middleware');
 
 const app = express();
 
