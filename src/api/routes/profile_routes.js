@@ -116,12 +116,22 @@ const profileController = require('../controllers/profile_controller');
  *         error:
  *           type: object
  *           properties:
+ *             code:
+ *               type: string
+ *               description: Error code identifier
+ *               example: "VALIDATION_ERROR"
  *             message:
  *               type: string
+ *               description: Human-readable error message
+ *               example: "Validation failed"
  *             details:
  *               type: string
+ *               description: Additional error details
+ *               example: "dob must be in YYYY-MM-DD format"
  *             status:
  *               type: integer
+ *               description: HTTP status code
+ *               example: 400
  */
 
 /**
@@ -325,18 +335,21 @@ router.get('/:id', profileController.getProfileById);
  *                 summary: Invalid UUID format
  *                 value:
  *                   error:
+ *                     code: "INVALID_UUID"
  *                     message: "Invalid profile ID format"
  *                     status: 400
  *               emptyBody:
  *                 summary: Empty request body
  *                 value:
  *                   error:
+ *                     code: "EMPTY_REQUEST_BODY"
  *                     message: "No data provided for update"
  *                     status: 400
  *               validationError:
  *                 summary: Validation failed
  *                 value:
  *                   error:
+ *                     code: "VALIDATION_ERROR"
  *                     message: "Validation failed"
  *                     details: "dob must be in YYYY-MM-DD format, phone_number contains invalid characters"
  *                     status: 400
