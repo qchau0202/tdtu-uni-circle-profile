@@ -136,96 +136,32 @@ const profileController = require('../controllers/profile_controller');
 
 /**
  * @swagger
- * /:
+ * /api/profile:
  *   get:
  *     summary: Get all profiles
  *     tags: [Profiles]
- *     parameters:
- *       - in: query
- *         name: faculty
- *         schema:
- *           type: string
- *         description: Filter by faculty
- *       - in: query
- *         name: academic_year
- *         schema:
- *           type: string
- *         description: Filter by academic year (e.g., 2023-2027)
  *     responses:
  *       200:
- *         description: List of all profiles
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 count:
- *                   type: integer
- *                 profiles:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/Profile'
- *       500:
- *         description: Server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ *         description: List of profiles
+ *   post:
+ *     summary: Create a new profile
+ *     tags: [Profiles]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/UpdateProfileRequest'
+ *     responses:
+ *       201:
+ *         description: Profile created
  */
 router.get('/', profileController.getAllProfiles);
+router.post('/', profileController.createProfile);
 
 /**
  * @swagger
- * /student/{student_id}:
- *   get:
- *     summary: Get profile by student ID
- *     tags: [Profiles]
- *     parameters:
- *       - in: path
- *         name: student_id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *         description: Student ID
- *     responses:
- *       200:
- *         description: Profile found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 profile:
- *                   $ref: '#/components/schemas/Profile'
- *       400:
- *         description: Invalid student ID format
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       404:
- *         description: Profile not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- */
-router.get('/student/:student_id', profileController.getProfileByStudentId);
-
-/**
- * @swagger
- * /{id}:
+ * /api/profile/{id}:
  *   get:
  *     summary: Get profile by profile ID
  *     tags: [Profiles]
@@ -236,43 +172,17 @@ router.get('/student/:student_id', profileController.getProfileByStudentId);
  *         schema:
  *           type: string
  *           format: uuid
- *         description: Profile ID
  *     responses:
  *       200:
  *         description: Profile found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 profile:
- *                   $ref: '#/components/schemas/Profile'
- *       400:
- *         description: Invalid profile ID format
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
  *       404:
- *         description: Profile not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ *         description: Not found
  */
 router.get('/:id', profileController.getProfileById);
 
 /**
  * @swagger
- * /{id}:
+ * /api/profile/{id}:
  *   put:
  *     summary: Update profile by ID
  *     tags: [Profiles]
@@ -283,89 +193,56 @@ router.get('/:id', profileController.getProfileById);
  *         schema:
  *           type: string
  *           format: uuid
- *         description: Profile ID
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/UpdateProfileRequest'
- *           examples:
- *             updateBasicInfo:
- *               summary: Update basic information
- *               value:
- *                 display_name: "John Doe"
- *                 phone_number: "+84901234567"
- *                 faculty: "Information Technology"
- *             updateFullProfile:
- *               summary: Update full profile
- *               value:
- *                 display_name: "Jane Smith"
- *                 dob: "2000-05-20"
- *                 phone_number: "+84912345678"
- *                 faculty: "Computer Science"
- *                 bio: "Passionate about AI and Machine Learning"
- *                 academic_year: "2023-2027"
- *                 avatar_url: "https://example.com/avatar.jpg"
- *                 social_links:
- *                   github: "https://github.com/janesmith"
- *                   linkedin: "https://linkedin.com/in/janesmith"
  *     responses:
  *       200:
  *         description: Profile updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                 message:
- *                   type: string
- *                 profile:
- *                   $ref: '#/components/schemas/Profile'
- *       400:
- *         description: Validation error or invalid ID
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *             examples:
- *               invalidUUID:
- *                 summary: Invalid UUID format
- *                 value:
- *                   error:
- *                     code: "INVALID_UUID"
- *                     message: "Invalid profile ID format"
- *                     status: 400
- *               emptyBody:
- *                 summary: Empty request body
- *                 value:
- *                   error:
- *                     code: "EMPTY_REQUEST_BODY"
- *                     message: "No data provided for update"
- *                     status: 400
- *               validationError:
- *                 summary: Validation failed
- *                 value:
- *                   error:
- *                     code: "VALIDATION_ERROR"
- *                     message: "Validation failed"
- *                     details: "dob must be in YYYY-MM-DD format, phone_number contains invalid characters"
- *                     status: 400
  *       404:
- *         description: Profile not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ *         description: Not found
  */
 router.put('/:id', profileController.updateProfile);
+
+/**
+ * @swagger
+ * /api/profile/following/{id}:
+ *   post:
+ *     summary: Follow a user
+ *     tags: [Profiles]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Followed
+ */
+router.post('/following/:id', profileController.followUser);
+
+/**
+ * @swagger
+ * /api/profile/following/{id}:
+ *   put:
+ *     summary: Unfollow a user
+ *     tags: [Profiles]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Unfollowed
+ */
+router.put('/following/:id', profileController.unfollowUser);
 
 module.exports = router;

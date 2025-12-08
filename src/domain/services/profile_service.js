@@ -74,29 +74,6 @@ class ProfileService {
         return Profile.fromDatabase(data);
     }
 
-    async getProfileByStudentId(token, studentId) {
-        const supabase = this.createSupabaseClient(token);
-
-        const { data, error } = await supabase
-            .from('profiles')
-            .select(`
-        *,
-        student:students(id, student_code, email)
-      `)
-            .eq('student_id', studentId)
-            .maybeSingle();
-
-        if (error) {
-            throw new Error(`Failed to fetch profile: ${error.message}`);
-        }
-
-        if (!data) {
-            return null;
-        }
-
-        return Profile.fromDatabase(data);
-    }
-
     async updateProfile(token, id, profileData) {
         const supabase = this.createSupabaseClient(token);
 
@@ -131,6 +108,89 @@ class ProfileService {
         }
 
         return Profile.fromDatabase(data);
+    }
+
+    async createProfile(token, id, profileData) {
+        const supabase = this.createSupabaseClient(token);
+
+        if (id) {
+            const { data: existingProfile, error: fetchError } = await supabase
+                .from('profiles')
+                .select('id')
+                .eq('id', id)
+                .maybeSingle();
+
+            if (fetchError) {
+                throw new Error(`Failed to check profile existence: ${fetchError.message}`);
+            }
+
+            if (existingProfile) {
+                throw new Error('Profile already exists');
+            }
+        }
+
+        const payload = id ? { id, ...profileData } : { ...profileData };
+
+        const { data, error } = await supabase
+            .from('profiles')
+            .insert([payload])
+            .select(`
+        *,
+        student:students(id, student_code, email)
+      `)
+            .single();
+
+        if (error) {
+            throw new Error(`Failed to create profile: ${error.message}`);
+        }
+
+        return Profile.fromDatabase(data);
+    }
+
+    async followUser(token, followerId, followingId) {
+        const supabase = this.createSupabaseClient(token);
+
+        // Prevent duplicates
+        const { data: existing, error: existingErr } = await supabase
+            .from('followers')
+            .select('id')
+            .eq('follower_id', followerId)
+            .eq('following_id', followingId)
+            .maybeSingle();
+
+        if (existingErr) {
+            throw new Error(`Failed to check follow status: ${existingErr.message}`);
+        }
+
+        if (existing) {
+            return { success: true, message: 'Already following' };
+        }
+
+        const { error } = await supabase
+            .from('followers')
+            .insert([{ follower_id: followerId, following_id: followingId }]);
+
+        if (error) {
+            throw new Error(`Failed to follow user: ${error.message}`);
+        }
+
+        return { success: true };
+    }
+
+    async unfollowUser(token, followerId, followingId) {
+        const supabase = this.createSupabaseClient(token);
+
+        const { error } = await supabase
+            .from('followers')
+            .delete()
+            .eq('follower_id', followerId)
+            .eq('following_id', followingId);
+
+        if (error) {
+            throw new Error(`Failed to unfollow user: ${error.message}`);
+        }
+
+        return { success: true };
     }
 }
 
