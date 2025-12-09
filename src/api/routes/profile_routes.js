@@ -170,7 +170,18 @@ router.get('/', profileController.getAllProfiles);
  * /api/profile:
  *   post:
  *     summary: Create a new profile
- *     description: Create a new profile for a student
+ *     description: |
+ *       Create a new profile for a student. This endpoint is **only called during user registration**.
+ *       
+ *       **Important Notes:**
+ *       - Each user can only create **one profile** (one-to-one relationship with student account)
+ *       - This endpoint should **not** be called directly via Swagger for testing
+ *       - Profile creation is handled automatically during the registration process
+ *       - If a profile already exists for the authenticated user, this will return an error
+ *       
+ *       **Testing:**
+ *       - This endpoint cannot be tested via Swagger unless you have a valid registration flow
+ *       - To test, you must go through the complete registration process which will call this endpoint
  *     tags: [Profiles]
  *     security:
  *       - bearerAuth: []
@@ -182,7 +193,7 @@ router.get('/', profileController.getAllProfiles);
  *             $ref: '#/components/schemas/UpdateProfileRequest'
  *     responses:
  *       201:
- *         description: Profile created successfully
+ *         description: Profile created successfully during registration
  *         content:
  *           application/json:
  *             schema:
@@ -194,13 +205,19 @@ router.get('/', profileController.getAllProfiles);
  *                 profile:
  *                   $ref: '#/components/schemas/Profile'
  *       400:
- *         description: Validation error
+ *         description: Validation error or profile already exists for this user
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
  *       401:
  *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       409:
+ *         description: Profile already exists for this user (one profile per user)
  *         content:
  *           application/json:
  *             schema:
@@ -257,31 +274,68 @@ router.post('/', profileController.createProfile);
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Successfully followed user"
+ *                   example: "Followed"
  *       400:
- *         description: Invalid request (e.g., invalid UUID, already following, cannot follow yourself)
+ *         description: Invalid request
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               invalidUuid:
+ *                 summary: Invalid UUID format
+ *                 value:
+ *                   error:
+ *                     code: "INVALID_UUID"
+ *                     message: "Invalid id format"
+ *                     status: 400
+ *               alreadyFollowing:
+ *                 summary: Already following this user
+ *                 value:
+ *                   error:
+ *                     code: "ALREADY_FOLLOWING"
+ *                     message: "You are already following this user"
+ *                     status: 400
+ *               cannotFollowSelf:
+ *                 summary: Cannot follow yourself
+ *                 value:
+ *                   error:
+ *                     code: "CANNOT_FOLLOW_SELF"
+ *                     message: "You cannot follow yourself"
+ *                     status: 400
  *       401:
  *         description: Authentication required
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error:
+ *                 code: "AUTHENTICATION_REQUIRED"
+ *                 message: "Authentication required to follow users"
+ *                 status: 401
  *       404:
  *         description: Profile not found
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error:
+ *                 code: "PROFILE_NOT_FOUND"
+ *                 message: "Profile not found"
+ *                 status: 404
  *       500:
  *         description: Server error
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error:
+ *                 code: "INTERNAL_SERVER_ERROR"
+ *                 message: "An unexpected error occurred"
+ *                 status: 500
  */
 router.post('/following/:id', profileController.followUser);
 
@@ -328,31 +382,71 @@ router.post('/following/:id', profileController.followUser);
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Successfully unfollowed user"
+ *                   example: "Unfollowed"
  *       400:
- *         description: Invalid request (e.g., invalid UUID, not following)
+ *         description: Invalid request
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               invalidUuid:
+ *                 summary: Invalid UUID format
+ *                 value:
+ *                   error:
+ *                     code: "INVALID_UUID"
+ *                     message: "Invalid id format"
+ *                     status: 400
+ *               notFollowing:
+ *                 summary: Not following this user
+ *                 value:
+ *                   error:
+ *                     code: "NOT_FOLLOWING"
+ *                     message: "You are not following this user"
+ *                     status: 400
  *       401:
  *         description: Authentication required
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error:
+ *                 code: "AUTHENTICATION_REQUIRED"
+ *                 message: "Authentication required to unfollow users"
+ *                 status: 401
  *       404:
  *         description: Profile or follow relationship not found
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             examples:
+ *               profileNotFound:
+ *                 summary: Profile not found
+ *                 value:
+ *                   error:
+ *                     code: "PROFILE_NOT_FOUND"
+ *                     message: "Profile not found"
+ *                     status: 404
+ *               followNotFound:
+ *                 summary: Follow relationship not found
+ *                 value:
+ *                   error:
+ *                     code: "FOLLOW_NOT_FOUND"
+ *                     message: "Follow relationship not found"
+ *                     status: 404
  *       500:
  *         description: Server error
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error:
+ *                 code: "INTERNAL_SERVER_ERROR"
+ *                 message: "An unexpected error occurred"
+ *                 status: 500
  */
 router.put('/following/:id', profileController.unfollowUser);
 
