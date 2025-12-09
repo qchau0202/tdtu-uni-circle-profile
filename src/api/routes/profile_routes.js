@@ -139,13 +139,41 @@ const profileController = require('../controllers/profile_controller');
  * /api/profile:
  *   get:
  *     summary: Get all profiles
+ *     description: Retrieve a list of all profiles
  *     tags: [Profiles]
  *     responses:
  *       200:
- *         description: List of profiles
+ *         description: List of profiles retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 profiles:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Profile'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.get('/', profileController.getAllProfiles);
+
+/**
+ * @swagger
+ * /api/profile:
  *   post:
  *     summary: Create a new profile
+ *     description: Create a new profile for a student
  *     tags: [Profiles]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -154,16 +182,186 @@ const profileController = require('../controllers/profile_controller');
  *             $ref: '#/components/schemas/UpdateProfileRequest'
  *     responses:
  *       201:
- *         description: Profile created
+ *         description: Profile created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 profile:
+ *                   $ref: '#/components/schemas/Profile'
+ *       400:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
-router.get('/', profileController.getAllProfiles);
 router.post('/', profileController.createProfile);
+
+/**
+ * @swagger
+ * /api/profile/following/{id}:
+ *   post:
+ *     summary: Follow a user
+ *     description: Follow another user by their profile ID
+ *     tags: [Profiles]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Profile ID of the user to follow
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - follower_id
+ *             properties:
+ *               follower_id:
+ *                 type: string
+ *                 format: uuid
+ *                 description: ID of the user who is following (current user)
+ *     responses:
+ *       200:
+ *         description: Successfully followed the user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Successfully followed user"
+ *       400:
+ *         description: Invalid request (e.g., invalid UUID, already following, cannot follow yourself)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Profile not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.post('/following/:id', profileController.followUser);
+
+/**
+ * @swagger
+ * /api/profile/following/{id}:
+ *   put:
+ *     summary: Unfollow a user
+ *     description: Unfollow a user by their profile ID
+ *     tags: [Profiles]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Profile ID of the user to unfollow
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - follower_id
+ *             properties:
+ *               follower_id:
+ *                 type: string
+ *                 format: uuid
+ *                 description: ID of the user who is unfollowing (current user)
+ *     responses:
+ *       200:
+ *         description: Successfully unfollowed the user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Successfully unfollowed user"
+ *       400:
+ *         description: Invalid request (e.g., invalid UUID, not following)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Profile or follow relationship not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.put('/following/:id', profileController.unfollowUser);
 
 /**
  * @swagger
  * /api/profile/{id}:
  *   get:
- *     summary: Get profile by profile ID
+ *     summary: Get profile by id
+ *     description: Retrieve a specific profile by its ID (can be profile ID or student ID)
  *     tags: [Profiles]
  *     parameters:
  *       - in: path
@@ -172,11 +370,38 @@ router.post('/', profileController.createProfile);
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Profile ID or Student ID
  *     responses:
  *       200:
- *         description: Profile found
+ *         description: Profile retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 profile:
+ *                   $ref: '#/components/schemas/Profile'
+ *       400:
+ *         description: Invalid UUID format
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
- *         description: Not found
+ *         description: Profile not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get('/:id', profileController.getProfileById);
 
@@ -184,8 +409,11 @@ router.get('/:id', profileController.getProfileById);
  * @swagger
  * /api/profile/{id}:
  *   put:
- *     summary: Update profile by ID
+ *     summary: Update profile by Profile_id
+ *     description: Update an existing profile by its profile ID (owner only)
  *     tags: [Profiles]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -193,6 +421,7 @@ router.get('/:id', profileController.getProfileById);
  *         schema:
  *           type: string
  *           format: uuid
+ *         description: Profile ID
  *     requestBody:
  *       required: true
  *       content:
@@ -202,47 +431,47 @@ router.get('/:id', profileController.getProfileById);
  *     responses:
  *       200:
  *         description: Profile updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 profile:
+ *                   $ref: '#/components/schemas/Profile'
+ *       400:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       403:
+ *         description: Permission denied (not the owner)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
- *         description: Not found
+ *         description: Profile not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.put('/:id', profileController.updateProfile);
-
-/**
- * @swagger
- * /api/profile/following/{id}:
- *   post:
- *     summary: Follow a user
- *     tags: [Profiles]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *     responses:
- *       200:
- *         description: Followed
- */
-router.post('/following/:id', profileController.followUser);
-
-/**
- * @swagger
- * /api/profile/following/{id}:
- *   put:
- *     summary: Unfollow a user
- *     tags: [Profiles]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *     responses:
- *       200:
- *         description: Unfollowed
- */
-router.put('/following/:id', profileController.unfollowUser);
 
 module.exports = router;

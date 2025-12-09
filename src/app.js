@@ -32,8 +32,8 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'OK', service: 'profile_service' });
 });
 
-// Routes
-app.use('/api/profiles', profileRoutes);
+// Routes (use singular to match FE)
+app.use('/api/profile', profileRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

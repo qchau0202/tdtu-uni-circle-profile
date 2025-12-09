@@ -195,11 +195,33 @@ const unfollowUser = async (req, res, next) => {
   }
 };
 
+const checkFollowStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { follower_id } = req.query;
+    const token = req.headers.authorization?.substring(7);
+
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(id) || !uuidRegex.test(follower_id || "")) {
+      return res.status(400).json({
+        error: { code: 'INVALID_UUID', message: 'Invalid id format', status: 400 }
+      });
+    }
+
+    const result = await profileService.checkFollowStatus(token, follower_id, id);
+
+    res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAllProfiles,
   getProfileById,
   updateProfile,
   createProfile,
   followUser,
-  unfollowUser
+  unfollowUser,
+  checkFollowStatus
 };

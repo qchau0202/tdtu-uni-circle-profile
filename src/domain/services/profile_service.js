@@ -68,7 +68,24 @@ class ProfileService {
         }
 
         if (!data) {
-            return null;
+            const { data: byStudent, error: studentErr } = await supabase
+                .from('profiles')
+                .select(`
+          *,
+          student:students(id, student_code, email)
+        `)
+                .eq('student_id', id)
+                .maybeSingle();
+
+            if (studentErr) {
+                throw new Error(`Failed to fetch profile: ${studentErr.message}`);
+            }
+
+            if (!byStudent) {
+                return null;
+            }
+
+            return Profile.fromDatabase(byStudent);
         }
 
         return Profile.fromDatabase(data);
@@ -191,6 +208,23 @@ class ProfileService {
         }
 
         return { success: true };
+    }
+
+    async checkFollowStatus(token, followerId, followingId) {
+        const supabase = this.createSupabaseClient(token);
+
+        const { data, error } = await supabase
+            .from('followers')
+            .select('id')
+            .eq('follower_id', followerId)
+            .eq('following_id', followingId)
+            .maybeSingle();
+
+        if (error) {
+            throw new Error(`Failed to check follow status: ${error.message}`);
+        }
+
+        return { isFollowing: !!data };
     }
 }
 
